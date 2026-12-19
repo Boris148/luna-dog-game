@@ -28,3 +28,14 @@ Luna wants a big world to explore, WoW-style — feel, not a copy (no WoW names/
 - Kid-safe: no combat-to-death; "chase/tag/collect/help" quests.
 
 **Effort guess:** 3-zone connected world = 1 solid build session; full 8-zone world with quests + saves = multiple sessions.
+
+## 2026-12-19 (evening) — DC-1 big world + DC-2 animal play-fights ✅ BUILT
+- **No more owner chasing you.** Removed the human chaser + "dodge the owner".
+- **Tap/click an animal (or press F/Tab) to fight it.** Your pet runs over and auto-bonks; BARK = big hit (1.5s cooldown). Target frame + HP bars.
+- Animals: raccoon, grumpy duck (Park) · skunk, snake, fox (Woods) · crab, seagull (Beach) · penguin, fox, wolf (Hills). Tougher per place + level. Neutral until you pick a fight (WoW-style); they leash home.
+- Kid-safe: beaten animals get dizzy 😵‍💫 and run home / "want to be friends". No blood, no death.
+- **Losing:** pet has a health bar; animals hit back. Health 0 → lose a heart. Food bowl = full heal (+1 heart), water = +35 health, slow regen when safe. Hearts 0 = "Nap time".
+- **Boss round (every 10 levels):** Big Bear 🐻 fight instead of "survive 60s".
+- **Big world:** map is 3200×2400 (2.6× bigger) with 4 connected places — Dog Park, Whispering Woods, Sunny Beach (sea + palms), Frosty Hills (snow, ice pond, Christmas tree). Fences between them with gates + signposts; minimap shows all 4. Levels now change the sky (sunset/night/space…). New stickers: first win, 10 wins, visit all 4 places.
+- Power-ups retargeted: Stun/Freeze hit animals, Warp escapes, Ghost drops aggro.
+- Open for Luna: more places (8 total), quests from friendly NPCs, saving progress, mounts.

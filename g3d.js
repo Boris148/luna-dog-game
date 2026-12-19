@@ -17,11 +17,11 @@ function init3(){const T=THREE;
   const cm=new T.PerspectiveCamera(50,1,10,8000);
   const hemi=new T.HemisphereLight(0xffffff,0x556644,1.5);sc.add(hemi);
   const sun=new T.DirectionalLight(0xffffff,1.9);
-  sun.position.set(wW/2-700,1100,wH/2-600);sun.target.position.set(wW/2,0,wH/2);sc.add(sun);sc.add(sun.target);
-  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-  Object.assign(sun.shadow.camera,{left:-1500,right:1500,top:1500,bottom:-1500,near:10,far:3500});sun.shadow.bias=-.0008;
+  sun.position.set(wW/2-900,1500,wH/2-800);sun.target.position.set(wW/2,0,wH/2);sc.add(sun);sc.add(sun.target);
+  sun.castShadow=true;const smz=(rd.capabilities.maxTextureSize>=8192&&!('ontouchstart' in window))?4096:2048;sun.shadow.mapSize.set(smz,smz);
+  Object.assign(sun.shadow.camera,{left:-2100,right:2100,top:2100,bottom:-2100,near:10,far:5000});sun.shadow.bias=-.0008;
   // Ground (painted from the 2D park art) + outer field so there is no void past the fence
-  const gcv=document.createElement('canvas');gcv.width=wW;gcv.height=wH;
+  const gcv=document.createElement('canvas');gcv.width=wW/2;gcv.height=wH/2;// half-res ground keeps phones happy
   const gtx=new T.CanvasTexture(gcv);gtx.colorSpace=T.SRGBColorSpace;gtx.anisotropy=rd.capabilities.getMaxAnisotropy();
   const gnd=new T.Mesh(new T.PlaneGeometry(wW,wH),new T.MeshLambertMaterial({map:gtx}));
   gnd.rotation.x=-Math.PI/2;gnd.position.set(wW/2,0,wH/2);gnd.receiveShadow=true;sc.add(gnd);
@@ -42,19 +42,24 @@ function mesh(g,m,x,y,z,sx,sy,sz){const e=new S3.T.Mesh(g,m);e.position.set(x,y,
 function bld3(th){const {T,G,wg}=S3;
   wg.children.forEach(c=>{if(c.isInstancedMesh)c.dispose()});wg.clear();
   paintGround(th);paintSky(th);
-  S3.out.material.color.set(th.g2);
+  S3.out.material.color.set(0x3f6e2f);
   const night=th.stars;S3.hemi.intensity=night?.85:1.5;S3.sun.intensity=night?.75:1.9;
   S3.sun.color.set(th.k==='lava'?0xffa070:th.k==='sunset'?0xffc890:night?0xa8b8ff:0xffffff);
-  S3.sc.fog=new T.Fog(th.sky2,1500,4200);
-  const trunk=lam(0x5C3A1E),tg=lam(th.treeG),td=lam(th.treeD);
-  trees.forEach(t=>{const s=t.s*1.45,x=t.x,z=t.y+4;
+  S3.sc.fog=new T.Fog(th.sky2,1700,4800);
+  const trunk=lam(0x5C3A1E),palmT=lam(0x8B5A2B),snowM=lam(0xffffff),zm={};ZN.forEach(q=>zm[q.k]={g:lam(q.treeG),d:lam(q.treeD)});
+  trees.forEach(t=>{const s=t.s*1.45,x=t.x,z=t.y+4,zk=zAt(t.x,t.y).k,tg=zm[zk].g,td=zm[zk].d;
+    if(t.tp==='palm'){const tr=mesh(G.cyl,palmT,x+3,s*.5,z,3,s,3);tr.rotation.z=-.12;
+      for(let i=0;i<6;i++){const a=i/6*6.28,f=mesh(G.sph,i%2?td:tg,x+6+Math.cos(a)*s*.26,s*.98,z+Math.sin(a)*s*.26,s*.3,s*.05,s*.11);f.rotation.y=-a;f.rotation.z=-.25}
+      mesh(G.sph,lam(0x6B4226),x+6,s*.95,z,4,4,4);return}
     if(t.tp==='oak'){mesh(G.cyl,trunk,x,s*.3,z,4.5,s*.6,4.5);
       mesh(G.sph,td,x-s*.18,s*.7,z+s*.05,s*.3,s*.28,s*.3);mesh(G.sph,td,x+s*.17,s*.76,z-s*.06,s*.27,s*.26,s*.27);
       mesh(G.sph,tg,x,s*.86,z,s*.36,s*.33,s*.36)}
-    else{mesh(G.cyl,trunk,x,s*.17,z,3.5,s*.34,3.5);mesh(G.cone,td,x,s*.5,z,s*.3,s*.6,s*.3);mesh(G.cone,tg,x,s*.88,z,s*.22,s*.45,s*.22)}});
+    else{mesh(G.cyl,trunk,x,s*.17,z,3.5,s*.34,3.5);mesh(G.cone,td,x,s*.5,z,s*.3,s*.6,s*.3);mesh(G.cone,tg,x,s*.88,z,s*.22,s*.45,s*.22);if(zk==='snow')mesh(G.cone,snowM,x,s*1.03,z,s*.1,s*.17,s*.1)}});
   // Fence: posts + two rails all the way round
   const fm=lam(th.fence),ps=[];
   for(let x=12;x<=wW-12;x+=40){ps.push([x,12],[x,wH-12])}for(let y=52;y<wH-12;y+=40){ps.push([12,y],[wW-12,y])}
+  WL.forEach(w=>{const v=w.x1-w.x0<w.y1-w.y0,cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;if(v)for(let y=w.y0;y<=w.y1;y+=40)ps.push([cx,y]);else for(let x=w.x0;x<=w.x1;x+=40)ps.push([x,cy]);
+    for(const h of [9,18]){if(v)mesh(G.box,fm,cx,h,cy,3,3,w.y1-w.y0);else mesh(G.box,fm,cx,h,cy,w.x1-w.x0,3,3)}});
   const im=new T.InstancedMesh(G.box,fm,ps.length),m4=new T.Matrix4();
   ps.forEach((p,i)=>{m4.compose(new T.Vector3(p[0],12,p[1]),new T.Quaternion(),new T.Vector3(6,24,6));im.setMatrixAt(i,m4)});
   im.castShadow=im.receiveShadow=true;wg.add(im);
@@ -69,18 +74,11 @@ function bld3(th){const {T,G,wg}=S3;
       const sl=mesh(G.box,bm,o.x+8,10,o.y+10,12,2,34);sl.rotation.x=.55}});
   S3.rd.shadowMap.needsUpdate=true;
 }
-function paintGround(th){const g=S3.gcv.getContext('2d'),o=ctx;ctx=g;ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle=th.g1;ctx.fillRect(0,0,wW,wH);ctx.fillStyle=th.g2;
-  for(let x=0;x<wW;x+=60)for(let y=0;y<wH;y+=60)if((Math.floor(x/60)+Math.floor(y/60))%2===0)ctx.fillRect(x,y,60,60);
-  ctx.fillStyle=th.g3;ctx.globalAlpha=.3;for(let i=0;i<600;i++){const gx=(i*73.7)%wW,gy=(i*91.3+i*i*.37)%wH;ctx.fillRect(gx,gy,3+Math.sin(i)*2,8+Math.cos(i)*4)}ctx.globalAlpha=1;
-  ctx.fillStyle=th.path;ctx.fillRect(wW/2-22,30,44,wH-60);ctx.fillRect(30,wH/2-22,wW-60,44);
-  ctx.strokeStyle='rgba(0,0,0,0.12)';ctx.lineWidth=2;ctx.strokeRect(wW/2-22,30,44,wH-60);ctx.strokeRect(30,wH/2-22,wW-60,44);
-  ctx.fillStyle='rgba(0,0,0,0.05)';for(let y=30;y<wH-30;y+=20)ctx.fillRect(wW/2-22,y,44,2);for(let x=30;x<wW-30;x+=20)ctx.fillRect(x,wH/2-22,2,44);
-  decor.forEach(d=>{if(d.tp==='flower'){ctx.fillStyle=d.c;ctx.beginPath();ctx.arc(d.x,d.y,d.s,0,6.28);ctx.fill();ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(d.x,d.y,d.s*.3,0,6.28);ctx.fill()}
-    else if(d.tp==='bush'){ctx.fillStyle=th.treeG;ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(d.x,d.y,d.s+4,0,6.28);ctx.fill();ctx.globalAlpha=1}
-    else{ctx.fillStyle='#888';ctx.beginPath();ctx.ellipse(d.x,d.y,d.s+2,d.s,0,0,6.28);ctx.fill()}});
+function paintGround(th){const g=S3.gcv.getContext('2d'),o=ctx;ctx=g;ctx.setTransform(.5,0,0,.5,0,0);
+  pGr(0,0,wW,wH);
+  decor.forEach(d=>dDec(d,0));
   pks.forEach(p=>{if(p.tp==='pond'||p.tp==='play')dPO(p)});
-  ctx=o;S3.gtx.needsUpdate=true}
+  ctx.setTransform(1,0,0,1,0,0);ctx=o;S3.gtx.needsUpdate=true}
 function paintSky(th){const g=S3.skc.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,th.sky1);gr.addColorStop(1,th.sky2);g.fillStyle=gr;g.fillRect(0,0,256,256);
   if(th.stars){g.fillStyle='#fff';for(let i=0;i<90;i++){g.globalAlpha=.3+(i%5)*.14;g.fillRect((i*137.5)%256,(i*97.3)%200,1.2,1.2)}g.globalAlpha=1}
   S3.sktx.needsUpdate=true}
@@ -91,9 +89,9 @@ function paint(c,fn,ex,ey){const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0
 function dynT(i,fn,ex,ey){let d=S3.dyn[i];if(!d)d=S3.dyn[i]=sprCv();paint(d.c,fn,ex,ey);d.t.needsUpdate=true;return d.t}
 function cacT(k,fn){let d=S3.cache[k];if(!d){d=S3.cache[k]=sprCv();paint(d.c,fn,0,0);d.t.needsUpdate=true}return d.t}
 let spN=0,shN=0;
-function putS(tex,x,z,h,shR){const T=S3.T;let s=S3.sp[spN++];
+function putS(tex,x,z,h,shR,sk){const T=S3.T;let s=S3.sp[spN++];
   if(!s){s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.04,depthWrite:false}));s.center.set(.5,1-SOY/SCH);s.scale.set(SCW/SPS,SCH/SPS,1);S3.sc.add(s);S3.sp.push(s)}
-  s.material.map=tex;s.position.set(x,h,z);s.visible=true;
+  const k=sk||1;s.scale.set(SCW/SPS*k,SCH/SPS*k,1);s.material.map=tex;s.position.set(x,h,z);s.visible=true;
   if(shR){let m=S3.sh[shN++];if(!m){m=new T.Mesh(S3.G.cir,S3.shM);m.rotation.x=-Math.PI/2;S3.sc.add(m);S3.sh.push(m)}m.position.set(x,1.2,z+2);m.scale.set(shR,shR*.8,1);m.visible=true}}
 
 function w2s(x,y,h){if(!S3)return {x:x-cam.x,y:y-cam.y};const v=new S3.T.Vector3(x,h||0,y).project(S3.cm);return {x:(v.x+1)/2*W,y:(1-v.y)/2*H}}
@@ -125,7 +123,9 @@ function draw3D(){const th=gT(),T=S3.T;G3=true;
   cats.forEach((c,i)=>putS(dynT(2+i,()=>dCat(c),c.x,c.y),c.x,c.y,16,13));
   wks.forEach(w=>putS(cacT('wk'+w.n,()=>dWk({x:0,y:0,n:w.n})),w.x,w.y,10,9));
   putS(dynT(0,dDog,D.x,D.y),D.x,D.y,16,15);
-  putS(dynT(1,dOwn,O.x,O.y),O.x,O.y,16,13);
+  pks.forEach(o=>{if(o.tp==='em')putS(cacT('pk'+o.em,()=>dPO({x:0,y:0,tp:'em',em:o.em,r:o.r})),o.x,o.y,2,o.r*.7)});
+  GT.forEach((s,i)=>putS(cacT('sg'+i,()=>dSg({x:0,y:0,t:s.t})),s.x,s.y,0,0));
+  en.forEach(e=>{const k=e.bos?2.2:1;putS(cacT('en'+e.t+(e.dir>0?'r':'l')+(e.bt?'b':e.st>0?'s':''),()=>dEnB(e)),e.x+(e.fl>0?(Math.random()-.5)*4:0),e.y,e.bt?12+(70-e.bt)*.9:12,e.bt?0:12*k,k)});
   for(let i=spN;i<S3.sp.length;i++)S3.sp[i].visible=false;for(let i=shN;i<S3.sh.length;i++)S3.sh[i].visible=false;
   S3.rd.render(S3.sc,S3.cm);
   // 2D overlay: sparkles, floating score text, danger tint
@@ -133,6 +133,9 @@ function draw3D(){const th=gT(),T=S3.T;G3=true;
   fx.forEach(p=>{const q=w2s(p.x,p.y,22);ctx.globalAlpha=Math.min(1,p.l/15);ctx.fillStyle=p.c;ctx.fillRect(q.x-p.s/2,q.y-p.s/2,p.s,p.s)});ctx.globalAlpha=1;
   ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';
   fts.forEach(f=>{const q=w2s(f.x,f.y,36);ctx.globalAlpha=Math.min(1,f.l/20);ctx.strokeText(f.t,q.x,q.y);ctx.fillStyle=f.c;ctx.fillText(f.t,q.x,q.y)});ctx.globalAlpha=1;ctx.textAlign='left';
+  en.forEach(e=>{if(e.bt)return;const tg=e===tgt;if(!tg&&!e.ag&&e.hp>=e.mx)return;const k=e.bos?2.2:1;
+    if(tg){const q=w2s(e.x,e.y,0),q2=w2s(e.x+26*k,e.y,0),rx=Math.abs(q2.x-q.x)||20;ctx.strokeStyle=`rgba(255,60,60,${.65+Math.sin(Date.now()/150)*.3})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(q.x,q.y,rx,rx*.45,0,0,6.28);ctx.stroke()}
+    const p=w2s(e.x,e.y,e.bos?115:58);if(p.x>-50&&p.x<W+50&&p.y>-50&&p.y<H+50)hpBar(p.x,p.y,e,tg)});
   if(boss){ctx.fillStyle=`rgba(255,0,0,${.04+Math.sin(Date.now()/300)*.03})`;ctx.fillRect(0,0,W,H)}
-  else{const od=Math.hypot(O.x-D.x,O.y-D.y);if(od<180&&!((aFx.ghost||0)>0)){ctx.fillStyle=`rgba(255,0,0,${(1-od/180)*.12})`;ctx.fillRect(0,0,W,H)}}
+  else if(PHP<PMX*.3){ctx.fillStyle=`rgba(255,0,0,${.06+Math.sin(Date.now()/250)*.04})`;ctx.fillRect(0,0,W,H)}
 }
