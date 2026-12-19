@@ -119,6 +119,7 @@ function draw3D(){const th=gT(),T=S3.T;G3=true;
     g.position.set(c.x-200,150+(c.y-15)*1.2,-260-(c.y-15)*5)});
   // Billboards
   spN=0;shN=0;
+  bowls.forEach(b=>putS(cacT('bw'+b.k+(b.cd>0?0:1),()=>dBw({x:0,y:0,k:b.k,cd:b.cd})),b.x,b.y,8,10));
   items.forEach(it=>putS(cacT('it'+it.type+(it.abil||'')+(it.gold?'g':''),()=>dIt({x:0,y:0,bob:0,sp:1.57,type:it.type,abil:it.abil,gold:it.gold})),it.x,it.y,12+Math.sin(it.bob)*4,8));
   sqs.forEach(s=>{if(s.caught)return;putS(cacT('sq'+(s.dir<0?'l':'r')+(s.flee?1:0)+(s.chase&&boss?1:0),()=>dSq({x:0,y:0,dir:s.dir,flee:s.flee,chase:s.chase})),s.x,s.y,14,10)});
   cats.forEach((c,i)=>putS(dynT(2+i,()=>dCat(c),c.x,c.y),c.x,c.y,16,13));
