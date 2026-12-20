@@ -39,3 +39,14 @@ Luna wants a big world to explore, WoW-style — feel, not a copy (no WoW names/
 - **Big world:** map is 3200×2400 (2.6× bigger) with 4 connected places — Dog Park, Whispering Woods, Sunny Beach (sea + palms), Frosty Hills (snow, ice pond, Christmas tree). Fences between them with gates + signposts; minimap shows all 4. Levels now change the sky (sunset/night/space…). New stickers: first win, 10 wins, visit all 4 places.
 - Power-ups retargeted: Stun/Freeze hit animals, Warp escapes, Ghost drops aggro.
 - Open for Luna: more places (8 total), quests from friendly NPCs, saving progress, mounts.
+
+## 2026-12-19 (night) — "The Animal World" update ✅ BUILT (Luna's list, via Mr. Garcia voice)
+- **Name:** The Animal World (title screen + tab title). Saves (stickers/high score) kept.
+- **Harder leveling:** star goals ~2.5× (Lv2 = 200⭐, was 80).
+- **Harder fights:** animals +35% health, +30% hit, attack faster, scale faster per level/place; chase you farther; 50% chance nearby animals join a fight ("pack"). Big Bear 680 HP. Slower out-of-combat regen unchanged.
+- **Fight people:** click/tap a person to play-fight (Jogger, Hot-Dog Chef, Hiker, Ninja, Surfer, Lifeguard, Snowboarder, Explorer, Firefighter) — each has a name; when beaten they laugh "Good doggy/kitty!" and toss a bone. Walkers replaced. Sticker 🤝.
+- **Space = JUMP** (E/B = bark; JUMP button on phones). In the air you dodge hits and cat swats; landing on enemies = stomp.
+- **Intense fight music + mood:** calm tune when exploring → fast drums/bass/stabs when anything is fighting you → deeper/faster for the boss. Dark-red pulsing edges + dimmer lights in fights, "⚔️ FIGHT!" / "Phew… safe again".
+- **Powers stay:** found powers are kept forever (saved on device, survive Play Again/refresh); using one starts a recharge instead of using it up. 8 slots, keys 1–8.
+- **Trainer:** a coach in every place (Rosa, Ben, Mia, Leo, Zara, Max) — says Dog Trainer or Cat Trainer for your pet. Walk up: heals you, spend bones on Strength / Toughness / Speed / Big Bark (5 ranks, saved forever). Sticker 🎓.
+- **Bigger:** 6 places on a 3×2 map (4800×2400) — added **Wild Jungle** (monkey, parrot, tiger, gorilla) and **Lava Mountain** (lava lizard, scorpion, rhino, baby dragon, lava pool, volcano). More squirrels/items/cats.

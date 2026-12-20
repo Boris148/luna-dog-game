@@ -19,7 +19,7 @@ function init3(){const T=THREE;
   const sun=new T.DirectionalLight(0xffffff,1.9);
   sun.position.set(wW/2-900,1500,wH/2-800);sun.target.position.set(wW/2,0,wH/2);sc.add(sun);sc.add(sun.target);
   sun.castShadow=true;const smz=(rd.capabilities.maxTextureSize>=8192&&!('ontouchstart' in window))?4096:2048;sun.shadow.mapSize.set(smz,smz);
-  Object.assign(sun.shadow.camera,{left:-2100,right:2100,top:2100,bottom:-2100,near:10,far:5000});sun.shadow.bias=-.0008;
+  Object.assign(sun.shadow.camera,{left:-Math.max(2100,wW*.56),right:Math.max(2100,wW*.56),top:2100,bottom:-2100,near:10,far:6000});sun.shadow.bias=-.0008;
   // Ground (painted from the 2D park art) + outer field so there is no void past the fence
   const gcv=document.createElement('canvas');gcv.width=wW/2;gcv.height=wH/2;// half-res ground keeps phones happy
   const gtx=new T.CanvasTexture(gcv);gtx.colorSpace=T.SRGBColorSpace;gtx.anisotropy=rd.capabilities.getMaxAnisotropy();
@@ -43,7 +43,7 @@ function bld3(th){const {T,G,wg}=S3;
   wg.children.forEach(c=>{if(c.isInstancedMesh)c.dispose()});wg.clear();
   paintGround(th);paintSky(th);
   S3.out.material.color.set(0x3f6e2f);
-  const night=th.stars;S3.hemi.intensity=night?.85:1.5;S3.sun.intensity=night?.75:1.9;
+  const night=th.stars;S3.hB=night?.85:1.5;S3.sB=night?.75:1.9;S3.hemi.intensity=S3.hB;S3.sun.intensity=S3.sB;
   S3.sun.color.set(th.k==='lava'?0xffa070:th.k==='sunset'?0xffc890:night?0xa8b8ff:0xffffff);
   S3.sc.fog=new T.Fog(th.sky2,1700,4800);
   const trunk=lam(0x5C3A1E),palmT=lam(0x8B5A2B),snowM=lam(0xffffff),zm={};ZN.forEach(q=>zm[q.k]={g:lam(q.treeG),d:lam(q.treeD)});
@@ -100,6 +100,7 @@ function draw3D(){const th=gT(),T=S3.T;G3=true;
   const c3=$('g3');if(c3.style.display!=='block')c3.style.display='block';
   if(S3.w!==W||S3.h!==H){S3.rd.setSize(W,H,false);c3.style.width=W+'px';c3.style.height=H+'px';S3.cm.aspect=W/H;S3.cm.updateProjectionMatrix();S3.w=W;S3.h=H}
   const key=th.k;if(key!==S3.key||trees!==S3.trees||pks!==S3.pks){S3.key=key;S3.trees=trees;S3.pks=pks;bld3(th);S3.cx=null}
+  if(S3.hB){const k=1-.32*moodA;S3.hemi.intensity=S3.hB*k;S3.sun.intensity=S3.sB*(1-.2*moodA)}
   // Camera: follows the pet from behind and above (screen up = world north, so controls feel the same)
   const tx=Math.max(150,Math.min(wW-150,D.x)),tz=Math.max(120,Math.min(wH-60,D.y));
   if(S3.cx===null||Math.hypot(tx-S3.cx,tz-S3.cz)>500){S3.cx=tx;S3.cz=tz}
@@ -122,8 +123,9 @@ function draw3D(){const th=gT(),T=S3.T;G3=true;
   sqs.forEach(s=>{if(s.caught)return;putS(cacT('sq'+(s.dir<0?'l':'r')+(s.flee?1:0)+(s.chase&&boss?1:0),()=>dSq({x:0,y:0,dir:s.dir,flee:s.flee,chase:s.chase})),s.x,s.y,14,10)});
   cats.forEach((c,i)=>putS(dynT(2+i,()=>dCat(c),c.x,c.y),c.x,c.y,16,13));
   wks.forEach(w=>putS(cacT('wk'+w.n,()=>dWk({x:0,y:0,n:w.n})),w.x,w.y,10,9));
-  putS(dynT(0,dDog,D.x,D.y),D.x,D.y,16,15);
-  pks.forEach(o=>{if(o.tp==='em')putS(cacT('pk'+o.em,()=>dPO({x:0,y:0,tp:'em',em:o.em,r:o.r})),o.x,o.y,2,o.r*.7)});
+  putS(dynT(0,dDog,D.x,D.y),D.x,D.y,16+D.z,15*Math.max(.5,1-D.z/120));
+  pks.forEach(o=>{if(o.tp==='em')putS(cacT('pk'+o.em,()=>dPO({x:0,y:0,tp:'em',em:o.em,r:o.r})),o.x,o.y,2,o.r*.7);
+    else if(o.tp==='trn')putS(cacT('trn'+o.n+(isC()?'c':'d'),()=>dPO({x:0,y:0,tp:'trn',n:o.n})),o.x,o.y,4,0)});
   GT.forEach((s,i)=>putS(cacT('sg'+i,()=>dSg({x:0,y:0,t:s.t})),s.x,s.y,0,0));
   en.forEach(e=>{const k=e.bos?2.2:1;putS(cacT('en'+e.t+(e.dir>0?'r':'l')+(e.bt?'b':e.st>0?'s':''),()=>dEnB(e)),e.x+(e.fl>0?(Math.random()-.5)*4:0),e.y,e.bt?12+(70-e.bt)*.9:12,e.bt?0:12*k,k)});
   for(let i=spN;i<S3.sp.length;i++)S3.sp[i].visible=false;for(let i=shN;i<S3.sh.length;i++)S3.sh[i].visible=false;
@@ -138,4 +140,5 @@ function draw3D(){const th=gT(),T=S3.T;G3=true;
     const p=w2s(e.x,e.y,e.bos?115:58);if(p.x>-50&&p.x<W+50&&p.y>-50&&p.y<H+50)hpBar(p.x,p.y,e,tg)});
   if(boss){ctx.fillStyle=`rgba(255,0,0,${.04+Math.sin(Date.now()/300)*.03})`;ctx.fillRect(0,0,W,H)}
   else if(PHP<PMX*.3){ctx.fillStyle=`rgba(255,0,0,${.06+Math.sin(Date.now()/250)*.04})`;ctx.fillRect(0,0,W,H)}
+  dMood();
 }
